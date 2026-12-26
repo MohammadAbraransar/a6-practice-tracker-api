@@ -219,6 +219,43 @@ def test_streak_resets_after_gap_but_preserves_longest(client):
     assert result["completed_today"] is False
 
 
+def test_streak_blueprint_dec22_to_dec26_gap_scenario(client):
+    """Exact blueprint scenario: Dec 22-24 done, Dec 25 missed, Dec 26 done => current streak = 1."""
+    test_client, _ = client
+    student = _register(test_client, "Gap Check", "gapcheck@example.com")
+    sid = student["id"]
+    for day_code, d_str in [
+        ("D001", "2026-12-22"),
+        ("D002", "2026-12-23"),
+        ("D003", "2026-12-24"),
+        ("D004", "2026-12-26"),
+    ]:
+        res = test_client.post(
+            f"/students/{sid}/progress",
+            json={"day": day_code, "completed_date": d_str},
+        )
+        assert res.status_code == 201
+    streak = test_client.get(f"/students/{sid}/streak").json()
+    assert streak["current_streak"] == 1
+    assert streak["longest_streak"] == 3
+    assert streak["completed_today"] is True
+
+
+def test_leaderboard_handles_empty_and_zero_progress_safely(client):
+    test_client, _ = client
+    empty_lb = test_client.get("/leaderboard")
+    assert empty_lb.status_code == 200
+    assert empty_lb.json()["leaders"] == []
+
+    student = _register(test_client, "Zero Progress", "zero@example.com")
+    lb = test_client.get("/leaderboard").json()["leaders"]
+    assert len(lb) == 1
+    assert lb[0]["student_id"] == student["id"]
+    assert lb[0]["completed_count"] == 0
+    assert lb[0]["completion_percentage"] == 0.0
+    assert lb[0]["current_streak"] == 0
+
+
 def test_leaderboard_top_10_sorted_and_omits_email(client):
     test_client, today = client
     # Register 12 students with 0..11 completed days

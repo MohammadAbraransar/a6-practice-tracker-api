@@ -1,6 +1,8 @@
 # Consistency.AI — Daily Practice Tracker API (Assignment A6)
 
-A clean, tested REST API built with **FastAPI**, **Pydantic v2**, and **SQLite** for tracking student completions across course days **`D001`–`D084`**, consecutive calendar-day streaks, and the top-10 leaderboard.
+Repository: https://github.com/MohammadAbraransar/a6-practice-tracker-api
+
+A clean, tested REST API built with **FastAPI**, **Pydantic v2**, and **SQLite** for tracking student completions across course days **`D001`–`D084`**, consecutive calendar-day streaks (grouped in `Asia/Kolkata` timezone; timestamps stored as timezone-aware ISO-8601), and the top-10 leaderboard.
 
 ## Endpoints
 
@@ -50,7 +52,7 @@ Server starts at `http://127.0.0.1:8000` (Swagger UI at `http://127.0.0.1:8000/d
 pytest -v
 ```
 
-Includes **25 automated pytest test cases** (covering auth register/login/Bearer verification, registration, email normalization, duplicate rejection, `D001`–`D084` bounds validation, duplicate day `409`, future-date rejection, `404` unknown student, completion percentage math, same-day deduplication, grace-period streak, broken streak, longest streak, top-10 leaderboard ordering, email privacy, and `/dashboard`).
+Includes **27 automated pytest test cases** (covering auth register/login/Bearer verification, registration, email normalization, duplicate rejection, `D001`–`D084` bounds validation, duplicate day `409`, future-date rejection, `404` unknown student, completion percentage math, same-day deduplication, grace-period streak, broken Dec 22–26 gap streak, longest streak, empty/zero-progress leaderboard, top-10 ordering, email privacy, and `/dashboard`).
 
 ## Postman & curl Examples
 
