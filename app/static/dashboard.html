@@ -25,92 +25,109 @@
         background: var(--bg);
         color: var(--ink);
         line-height: 1.5;
+        overflow-x: clip;
       }
-      .wrap { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+      .wrap {
+        max-width: min(1180px, 100%);
+        margin: 0 auto;
+        padding: clamp(0.9rem, 2.8vw, 1.75rem) clamp(0.85rem, 3vw, 1.5rem) 3rem;
+      }
       .hero {
         background: linear-gradient(125deg, #0b1220 0%, #173b85 55%, #2563eb 100%);
         color: #fff;
-        padding: 1.65rem 1.85rem;
-        border-radius: 20px;
+        padding: clamp(1.15rem, 3vw, 1.75rem) clamp(1.15rem, 3.2vw, 2rem);
+        border-radius: clamp(14px, 2.5vw, 22px);
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
         gap: 1rem;
-        margin-bottom: 1.4rem;
+        margin-bottom: 1.25rem;
         box-shadow: 0 16px 36px rgba(11, 18, 32, 0.14);
       }
-      .hero h1 { margin: 0 0 0.25rem; font-size: 1.65rem; letter-spacing: -0.02em; }
-      .hero p { margin: 0; color: rgba(255,255,255,0.85); font-size: 0.94rem; }
-      .hero-links { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+      .hero h1 { margin: 0 0 0.25rem; font-size: clamp(1.3rem, 3.2vw, 1.75rem); letter-spacing: -0.02em; line-height: 1.15; }
+      .hero p { margin: 0; color: rgba(255,255,255,0.85); font-size: clamp(0.84rem, 1.7vw, 0.96rem); }
+      .hero-links { display: flex; gap: 0.55rem; flex-wrap: wrap; }
       .pill-link {
         text-decoration: none;
-        padding: 0.5rem 0.95rem;
+        padding: 0.52rem 0.95rem;
         border-radius: 10px;
-        font-size: 0.86rem;
+        font-size: 0.84rem;
         font-weight: 600;
         background: rgba(255,255,255,0.14);
         border: 1px solid rgba(255,255,255,0.28);
         color: #fff;
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
       }
       .pill-link:hover { background: rgba(255,255,255,0.24); }
-      .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 1.25rem; }
+      .grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(0.9rem, 2.2vw, 1.35rem); }
       .card {
         background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: 18px;
-        padding: 1.35rem;
+        border-radius: clamp(14px, 2vw, 20px);
+        padding: clamp(1rem, 2.5vw, 1.45rem);
         box-shadow: 0 4px 16px rgba(11, 18, 32, 0.05);
+        min-width: 0;
       }
-      .card h2 { margin: 0 0 0.25rem; font-size: 1.12rem; }
-      .sub { margin: 0 0 1rem; color: var(--muted); font-size: 0.86rem; }
-      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-bottom: 0.65rem; }
+      .card h2 { margin: 0 0 0.25rem; font-size: clamp(1rem, 2.2vw, 1.18rem); }
+      .sub { margin: 0 0 0.95rem; color: var(--muted); font-size: 0.85rem; }
+      .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; margin-bottom: 0.65rem; }
       label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--ink); }
       input {
-        width: 100%; padding: 0.62rem 0.78rem; border-radius: 10px;
-        border: 1.5px solid var(--border); font: inherit; font-size: 0.9rem;
+        width: 100%; padding: 0.66rem 0.8rem; border-radius: 10px;
+        border: 1.5px solid var(--border); font: inherit; font-size: 0.92rem; min-height: 44px;
       }
-      input:focus { outline: none; border-color: var(--blue); }
+      input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
       button.primary {
         background: var(--blue); color: #fff; border: 0; border-radius: 10px;
-        padding: 0.66rem 1.1rem; font: inherit; font-size: 0.9rem; font-weight: 600;
-        cursor: pointer; width: 100%;
+        padding: 0.72rem 1.1rem; font: inherit; font-size: 0.92rem; font-weight: 600;
+        cursor: pointer; width: 100%; min-height: 44px;
       }
       button.primary:hover { background: #1d4ed8; }
       .toast {
         margin-top: 0.75rem; padding: 0.62rem 0.85rem; border-radius: 10px;
-        font-size: 0.85rem; font-weight: 600; display: none;
+        font-size: 0.85rem; font-weight: 600; display: none; overflow-wrap: anywhere;
       }
       .toast.ok { display: block; background: var(--ok-bg); color: var(--ok); }
       .toast.err { display: block; background: var(--err-bg); color: var(--err); }
-      .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; margin: 1rem 0; }
-      .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem; }
-      .kpi span { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-      .kpi strong { font-size: 1.35rem; color: var(--ink); }
+      .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; margin: 1rem 0; }
+      .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem; min-width: 0; }
+      .kpi span { display: block; font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+      .kpi strong { font-size: clamp(1.1rem, 2.5vw, 1.35rem); color: var(--ink); }
       .bar { height: 10px; border-radius: 999px; background: var(--bg); overflow: hidden; margin-bottom: 1rem; }
       .bar > div { height: 100%; background: linear-gradient(90deg, var(--blue), var(--sky)); width: 0%; transition: width 0.3s ease; }
-      .days-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; }
+      .days-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 5px; }
       .day-btn {
         border: 1px solid var(--border); background: var(--bg); color: var(--muted);
-        border-radius: 6px; padding: 0.36rem 0.1rem; font-size: 0.68rem; font-weight: 700;
-        cursor: pointer; transition: transform 0.1s ease, background-color 0.15s ease;
+        border-radius: 7px; padding: 0.48rem 0.1rem; font-size: 0.7rem; font-weight: 700;
+        cursor: pointer; min-height: 36px; transition: transform 0.1s ease, background-color 0.15s ease;
       }
-      .day-btn:hover { transform: scale(1.06); border-color: var(--blue); }
+      .day-btn:hover { transform: scale(1.05); border-color: var(--blue); }
       .day-btn.done { background: var(--blue); border-color: var(--blue); color: #fff; }
-      table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-      th, td { text-align: left; padding: 0.58rem 0.45rem; border-bottom: 1px solid var(--border); }
-      th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+      .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      table { width: 100%; min-width: 340px; border-collapse: collapse; font-size: 0.88rem; }
+      th, td { text-align: left; padding: 0.6rem 0.45rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+      th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
       .rank-badge {
         display: inline-grid; place-items: center; width: 24px; height: 24px;
         border-radius: 999px; background: var(--bg); font-weight: 700; font-size: 0.78rem;
       }
       .rank-1 { background: var(--blue); color: #fff; }
-      @media (max-width: 900px) {
+      @media (max-width: 960px) {
         .grid { grid-template-columns: 1fr; }
-        .days-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
       }
-      @media (max-width: 520px) {
-        .row, .kpis { grid-template-columns: 1fr; }
+      @media (max-width: 560px) {
+        .row { grid-template-columns: 1fr; }
+        .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .kpis .kpi:last-child { grid-column: 1 / -1; }
+        .hero-links { width: 100%; }
+        .pill-link { flex: 1 1 auto; justify-content: center; }
+      }
+      @media (max-width: 380px) {
+        .kpis { grid-template-columns: 1fr; }
+        .days-grid { grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 4px; }
       }
     </style>
   </head>
@@ -173,14 +190,16 @@
         <section class="card">
           <h2>2. Top 10 Leaderboard</h2>
           <p class="sub">Live from <code>GET /leaderboard</code> (emails omitted for privacy).</p>
-          <table>
-            <thead>
-              <tr><th>#</th><th>Student</th><th>Days</th><th>%</th><th>Streak</th></tr>
-            </thead>
-            <tbody id="lb-body">
-              <tr><td colspan="5" style="color:#64748b;">No students registered yet.</td></tr>
-            </tbody>
-          </table>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>#</th><th>Student</th><th>Days</th><th>%</th><th>Streak</th></tr>
+              </thead>
+              <tbody id="lb-body">
+                <tr><td colspan="5" style="color:#64748b;">No students registered yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
         </section>
       </div>
     </div>
