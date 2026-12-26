@@ -318,7 +318,12 @@
       .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.65rem; margin: 1rem 0 0.75rem; }
       .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem 0.8rem; min-width: 0; }
       .kpi span { display: block; font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-      .kpi strong { font-family: var(--font-display); font-size: clamp(1.08rem, 2.3vw, 1.32rem); color: var(--ink); }
+      .kpi strong {
+        font-family: var(--font-display);
+        font-size: clamp(1.08rem, 2.3vw, 1.32rem);
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
 
       .status-pill { font-size: 0.74rem; font-weight: 700; padding: 0.2rem 0.62rem; border-radius: 999px; background: var(--bg); color: var(--muted); }
       .status-pill.active { background: var(--ok-bg); color: var(--ok); }
@@ -329,7 +334,8 @@
 
       .weeks-matrix { display: grid; gap: 6px; }
       .week-row { display: grid; grid-template-columns: 38px repeat(7, minmax(0, 1fr)); gap: 5px; align-items: center; }
-      .week-lbl { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+      .week-head-lbl { font-size: 0.68rem; font-weight: 700; color: var(--muted); text-align: center; text-transform: uppercase; letter-spacing: 0.04em; padding-bottom: 2px; }
+      .week-lbl { font-size: 0.72rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
 
       .day-btn {
         border: 1px solid var(--border);
@@ -347,7 +353,7 @@
       .day-btn.done { background: var(--blue); border-color: var(--blue); color: #fff; }
 
       .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-      table { width: 100%; min-width: 340px; border-collapse: collapse; font-size: 0.87rem; }
+      table { width: 100%; min-width: 340px; border-collapse: collapse; font-size: 0.87rem; font-variant-numeric: tabular-nums; }
       th, td { text-align: left; padding: 0.62rem 0.45rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
       th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 
@@ -691,6 +697,17 @@
           studentSelect.appendChild(opt);
         });
       }
+
+      // Header row aligned with the 7 days of each week
+      const headRow = document.createElement("div");
+      headRow.className = "week-row";
+      ["Wk", "M", "T", "W", "T", "F", "S", "S"].forEach((txt, idx) => {
+        const span = document.createElement("span");
+        span.className = idx === 0 ? "week-lbl" : "week-head-lbl";
+        span.textContent = txt;
+        headRow.appendChild(span);
+      });
+      weeksMatrix.appendChild(headRow);
 
       for (let w = 0; w < 12; w++) {
         const row = document.createElement("div");
