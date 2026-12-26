@@ -1,0 +1,103 @@
+{
+  "info": {
+    "name": "Consistency.AI — Daily Practice Tracker API (A6)",
+    "description": "Collection for testing student registration, D001-D084 progress tracking, streaks, and the top-10 leaderboard.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
+    { "key": "studentId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Register Student",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  const data = pm.response.json();",
+              "  pm.collectionVariables.set('studentId', String(data.id));",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ananya Sharma\",\n  \"email\": \"ananya@college.edu\"\n}"
+        },
+        "url": "{{baseUrl}}/students"
+      }
+    },
+    {
+      "name": "Register Duplicate Email (Expect 409)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ananya Duplicate\",\n  \"email\": \"ananya@college.edu\"\n}"
+        },
+        "url": "{{baseUrl}}/students"
+      }
+    },
+    {
+      "name": "Mark Day Done (D012)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"day\": \"D012\"\n}"
+        },
+        "url": "{{baseUrl}}/students/{{studentId}}/progress"
+      }
+    },
+    {
+      "name": "Mark Invalid Day D085 (Expect 422)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"day\": \"D085\"\n}"
+        },
+        "url": "{{baseUrl}}/students/{{studentId}}/progress"
+      }
+    },
+    {
+      "name": "Get Student Progress",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/students/{{studentId}}/progress"
+      }
+    },
+    {
+      "name": "Get Student Streak",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/students/{{studentId}}/streak"
+      }
+    },
+    {
+      "name": "Get Leaderboard (Top 10)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/leaderboard"
+      }
+    }
+  ]
+}

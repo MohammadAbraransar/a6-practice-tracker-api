@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: consistency-ai-practice-tracker
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      - key: DB_PATH
+        value: /tmp/practice_tracker.db
