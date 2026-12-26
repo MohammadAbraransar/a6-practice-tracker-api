@@ -3,39 +3,66 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Consistency.AI — Practice Tracker Console</title>
+    <title>Consistency.AI — Practice Tracker &amp; REST Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <style>
       :root {
         --blue: #2563eb;
+        --blue-dark: #1d4ed8;
         --sky: #4fb3f0;
+        --sky-soft: #e0f2fe;
         --ink: #0b1220;
+        --ink-soft: #1e293b;
         --muted: #475569;
         --bg: #f2f5fd;
         --surface: #ffffff;
         --border: #d8e1f2;
         --ok: #047857;
         --ok-bg: #ecfdf5;
+        --warn: #b45309;
+        --warn-bg: #fffbeb;
         --err: #b91c1c;
         --err-bg: #fef2f2;
+        --shadow-sm: 0 2px 12px rgba(11, 18, 32, 0.05);
+        --shadow-md: 0 16px 36px rgba(11, 18, 32, 0.12);
+        --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       }
-      * { box-sizing: border-box; }
+
+      *, *::before, *::after { box-sizing: border-box; }
+
       body {
         margin: 0;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-family: var(--font-body);
         background: var(--bg);
         color: var(--ink);
         line-height: 1.5;
         overflow-x: clip;
+        -webkit-font-smoothing: antialiased;
       }
+
+      h1, h2, h3 { font-family: var(--font-display); }
+
+      code, pre {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+
       .wrap {
-        max-width: min(1180px, 100%);
+        max-width: min(1220px, 100%);
         margin: 0 auto;
         padding: clamp(0.9rem, 2.8vw, 1.75rem) clamp(0.85rem, 3vw, 1.5rem) 3rem;
       }
+
+      /* Hero Bar */
       .hero {
-        background: linear-gradient(125deg, #0b1220 0%, #173b85 55%, #2563eb 100%);
+        background: linear-gradient(128deg, #0b1220 0%, #173b85 55%, #2563eb 100%);
         color: #fff;
-        padding: clamp(1.15rem, 3vw, 1.75rem) clamp(1.15rem, 3.2vw, 2rem);
+        padding: clamp(1.15rem, 3vw, 1.75rem) clamp(1.2rem, 3.2vw, 2rem);
         border-radius: clamp(14px, 2.5vw, 22px);
         display: flex;
         flex-wrap: wrap;
@@ -43,91 +70,404 @@
         align-items: center;
         gap: 1rem;
         margin-bottom: 1.25rem;
-        box-shadow: 0 16px 36px rgba(11, 18, 32, 0.14);
+        box-shadow: var(--shadow-md);
       }
-      .hero h1 { margin: 0 0 0.25rem; font-size: clamp(1.3rem, 3.2vw, 1.75rem); letter-spacing: -0.02em; line-height: 1.15; }
-      .hero p { margin: 0; color: rgba(255,255,255,0.85); font-size: clamp(0.84rem, 1.7vw, 0.96rem); }
-      .hero-links { display: flex; gap: 0.55rem; flex-wrap: wrap; }
-      .pill-link {
+
+      .hero-kicker {
+        display: inline-block;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #bae6fd;
+        background: rgba(79, 179, 240, 0.2);
+        border: 1px solid rgba(79, 179, 240, 0.42);
+        padding: 0.18rem 0.62rem;
+        border-radius: 999px;
+        margin-bottom: 0.45rem;
+      }
+
+      .hero h1 {
+        margin: 0 0 0.25rem;
+        font-size: clamp(1.32rem, 3.2vw, 1.8rem);
+        letter-spacing: -0.025em;
+        line-height: 1.15;
+      }
+
+      .hero p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.86);
+        font-size: clamp(0.84rem, 1.7vw, 0.96rem);
+        max-width: 62ch;
+      }
+
+      .hero-actions {
+        display: flex;
+        gap: 0.55rem;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .pill-btn, .pill-link {
         text-decoration: none;
         padding: 0.52rem 0.95rem;
         border-radius: 10px;
         font-size: 0.84rem;
         font-weight: 600;
-        background: rgba(255,255,255,0.14);
-        border: 1px solid rgba(255,255,255,0.28);
-        color: #fff;
-        min-height: 40px;
+        min-height: 42px;
         display: inline-flex;
         align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 0.16s ease, transform 0.12s ease;
       }
-      .pill-link:hover { background: rgba(255,255,255,0.24); }
-      .grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(0.9rem, 2.2vw, 1.35rem); }
+
+      .pill-link {
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #fff;
+      }
+
+      .pill-link:hover { background: rgba(255, 255, 255, 0.24); }
+
+      .pill-btn {
+        background: var(--sky);
+        border: 1px solid var(--sky);
+        color: var(--ink);
+        font-family: inherit;
+      }
+
+      .pill-btn:hover { background: #74c4f4; transform: translateY(-1px); }
+
+      /* Main layout */
+      .main-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+        gap: clamp(0.9rem, 2.2vw, 1.35rem);
+        align-items: start;
+      }
+
+      .stack { display: grid; gap: clamp(0.9rem, 2vw, 1.25rem); min-width: 0; }
+
       .card {
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: clamp(14px, 2vw, 20px);
         padding: clamp(1rem, 2.5vw, 1.45rem);
-        box-shadow: 0 4px 16px rgba(11, 18, 32, 0.05);
+        box-shadow: var(--shadow-sm);
         min-width: 0;
       }
-      .card h2 { margin: 0 0 0.25rem; font-size: clamp(1rem, 2.2vw, 1.18rem); }
-      .sub { margin: 0 0 0.95rem; color: var(--muted); font-size: 0.85rem; }
-      .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; margin-bottom: 0.65rem; }
-      label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--ink); }
-      input {
-        width: 100%; padding: 0.66rem 0.8rem; border-radius: 10px;
-        border: 1.5px solid var(--border); font: inherit; font-size: 0.92rem; min-height: 44px;
+
+      .card-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.25rem;
       }
-      input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
-      button.primary {
-        background: var(--blue); color: #fff; border: 0; border-radius: 10px;
-        padding: 0.72rem 1.1rem; font: inherit; font-size: 0.92rem; font-weight: 600;
-        cursor: pointer; width: 100%; min-height: 44px;
+
+      .card h2 {
+        margin: 0;
+        font-size: clamp(1.02rem, 2.2vw, 1.18rem);
+        letter-spacing: -0.015em;
       }
-      button.primary:hover { background: #1d4ed8; }
+
+      .sub {
+        margin: 0 0 0.95rem;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      .sub code {
+        background: rgba(37, 99, 235, 0.08);
+        padding: 0.08em 0.35em;
+        border-radius: 5px;
+        font-size: 0.84em;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.7rem;
+        margin-bottom: 0.7rem;
+      }
+
+      .row-3 {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr 0.9fr;
+        gap: 0.65rem;
+        align-items: end;
+        margin-top: 0.85rem;
+      }
+
+      label {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 600;
+        margin-bottom: 0.26rem;
+        color: var(--ink);
+      }
+
+      input, select {
+        width: 100%;
+        padding: 0.62rem 0.78rem;
+        border-radius: 10px;
+        border: 1.5px solid var(--border);
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.9rem;
+        min-height: 44px;
+      }
+
+      input:focus, select:focus {
+        outline: none;
+        border-color: var(--blue);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+      }
+
+      button.btn-primary {
+        background: var(--blue);
+        color: #fff;
+        border: 0;
+        border-radius: 10px;
+        padding: 0.68rem 1rem;
+        font: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        min-height: 44px;
+        transition: background-color 0.16s ease;
+      }
+
+      button.btn-primary:hover { background: var(--blue-dark); }
+
+      button.btn-secondary {
+        background: var(--bg);
+        color: var(--ink);
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        padding: 0.62rem 0.85rem;
+        font: inherit;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        min-height: 44px;
+        transition: border-color 0.15s ease, color 0.15s ease;
+      }
+
+      button.btn-secondary:hover { border-color: var(--blue); color: var(--blue); }
+
       .toast {
-        margin-top: 0.75rem; padding: 0.62rem 0.85rem; border-radius: 10px;
-        font-size: 0.85rem; font-weight: 600; display: none; overflow-wrap: anywhere;
+        margin-top: 0.75rem;
+        padding: 0.65rem 0.9rem;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: none;
+        overflow-wrap: anywhere;
       }
-      .toast.ok { display: block; background: var(--ok-bg); color: var(--ok); }
-      .toast.err { display: block; background: var(--err-bg); color: var(--err); }
-      .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; margin: 1rem 0; }
-      .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem; min-width: 0; }
-      .kpi span { display: block; font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-      .kpi strong { font-size: clamp(1.1rem, 2.5vw, 1.35rem); color: var(--ink); }
-      .bar { height: 10px; border-radius: 999px; background: var(--bg); overflow: hidden; margin-bottom: 1rem; }
-      .bar > div { height: 100%; background: linear-gradient(90deg, var(--blue), var(--sky)); width: 0%; transition: width 0.3s ease; }
-      .days-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 5px; }
+
+      .toast.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid #a7f3d0; }
+      .toast.err { display: block; background: var(--err-bg); color: var(--err); border: 1px solid #fecaca; }
+
+      /* KPIs */
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.65rem;
+        margin: 1rem 0 0.75rem;
+      }
+
+      .kpi {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 0.75rem 0.8rem;
+        min-width: 0;
+      }
+
+      .kpi span {
+        display: block;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .kpi strong {
+        font-family: var(--font-display);
+        font-size: clamp(1.08rem, 2.3vw, 1.32rem);
+        color: var(--ink);
+      }
+
+      .status-pill {
+        font-size: 0.74rem;
+        font-weight: 700;
+        padding: 0.2rem 0.62rem;
+        border-radius: 999px;
+        background: var(--bg);
+        color: var(--muted);
+      }
+
+      .status-pill.active { background: var(--ok-bg); color: var(--ok); }
+      .status-pill.grace { background: var(--warn-bg); color: var(--warn); }
+
+      .bar {
+        height: 10px;
+        border-radius: 999px;
+        background: var(--bg);
+        overflow: hidden;
+        margin-bottom: 1rem;
+      }
+
+      .bar > div {
+        height: 100%;
+        background: linear-gradient(90deg, var(--blue), var(--sky));
+        width: 0%;
+        transition: width 0.3s ease;
+      }
+
+      /* 12-week grouped day matrix */
+      .weeks-matrix {
+        display: grid;
+        gap: 6px;
+      }
+
+      .week-row {
+        display: grid;
+        grid-template-columns: 38px repeat(7, minmax(0, 1fr));
+        gap: 5px;
+        align-items: center;
+      }
+
+      .week-lbl {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
       .day-btn {
-        border: 1px solid var(--border); background: var(--bg); color: var(--muted);
-        border-radius: 7px; padding: 0.48rem 0.1rem; font-size: 0.7rem; font-weight: 700;
-        cursor: pointer; min-height: 36px; transition: transform 0.1s ease, background-color 0.15s ease;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--ink-soft);
+        border-radius: 7px;
+        padding: 0.42rem 0.1rem;
+        font-size: 0.7rem;
+        font-weight: 700;
+        cursor: pointer;
+        min-height: 35px;
+        transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
       }
+
       .day-btn:hover { transform: scale(1.05); border-color: var(--blue); }
       .day-btn.done { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+      /* Leaderboard table */
       .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-      table { width: 100%; min-width: 340px; border-collapse: collapse; font-size: 0.88rem; }
-      th, td { text-align: left; padding: 0.6rem 0.45rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
-      th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+      table { width: 100%; min-width: 340px; border-collapse: collapse; font-size: 0.87rem; }
+      th, td { text-align: left; padding: 0.62rem 0.45rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+      th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+
       .rank-badge {
-        display: inline-grid; place-items: center; width: 24px; height: 24px;
-        border-radius: 999px; background: var(--bg); font-weight: 700; font-size: 0.78rem;
+        display: inline-grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        background: var(--bg);
+        font-weight: 700;
+        font-size: 0.76rem;
       }
+
       .rank-1 { background: var(--blue); color: #fff; }
-      @media (max-width: 960px) {
-        .grid { grid-template-columns: 1fr; }
+      .rank-2 { background: var(--sky-soft); color: var(--ink); }
+      .rank-3 { background: var(--ink); color: #fff; }
+
+      /* Live API Inspector */
+      .inspector-card {
+        background: var(--ink);
+        color: #e2e8f0;
+        border-color: #1e293b;
       }
-      @media (max-width: 560px) {
-        .row { grid-template-columns: 1fr; }
+
+      .inspector-card h2 { color: #fff; }
+      .inspector-card .sub { color: #94a3b8; }
+
+      .probe-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin-bottom: 0.85rem;
+      }
+
+      .probe-btn {
+        background: rgba(255, 255, 255, 0.08);
+        color: #e2e8f0;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 8px;
+        padding: 0.4rem 0.7rem;
+        font: inherit;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        min-height: 36px;
+      }
+
+      .probe-btn:hover { background: rgba(79, 179, 240, 0.22); border-color: var(--sky); }
+
+      .http-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.8rem;
+      }
+
+      .http-badge {
+        padding: 0.15rem 0.55rem;
+        border-radius: 6px;
+        font-weight: 700;
+        font-family: ui-monospace, monospace;
+      }
+
+      .http-2xx { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+      .http-4xx { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+
+      .json-log {
+        margin: 0;
+        background: #060b14;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 0.85rem 1rem;
+        font-size: 0.78rem;
+        line-height: 1.45;
+        color: #cbd5e1;
+        max-height: 250px;
+        overflow: auto;
+      }
+
+      @media (max-width: 1000px) {
+        .main-grid { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 640px) {
+        .row, .row-3 { grid-template-columns: 1fr; }
         .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .kpis .kpi:last-child { grid-column: 1 / -1; }
-        .hero-links { width: 100%; }
-        .pill-link { flex: 1 1 auto; justify-content: center; }
+        .week-row { grid-template-columns: 30px repeat(7, minmax(0, 1fr)); gap: 3px; }
+        .day-btn { font-size: 0.62rem; padding: 0.36rem 0; }
+        .hero-actions { width: 100%; }
+        .pill-btn, .pill-link { flex: 1 1 auto; }
       }
+
       @media (max-width: 380px) {
         .kpis { grid-template-columns: 1fr; }
-        .days-grid { grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 4px; }
+        .week-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .week-lbl { grid-column: 1 / -1; margin-top: 0.25rem; }
       }
     </style>
   </head>
@@ -135,186 +475,389 @@
     <div class="wrap">
       <header class="hero">
         <div>
-          <h1>Consistency.AI Practice Tracker</h1>
-          <p>Live interactive console powered directly by the 5 FastAPI REST endpoints (D001–D084, streaks &amp; leaderboard).</p>
+          <span class="hero-kicker">Consistency.AI &middot; Assignment A6</span>
+          <h1>Daily Practice Tracker &amp; REST Console</h1>
+          <p>Interactive client wired to all 5 FastAPI endpoints (<code>D001–D084</code> progress, calendar-day streaks, validation errors &amp; top-10 leaderboard).</p>
         </div>
-        <div class="hero-links">
+        <div class="hero-actions">
+          <button class="pill-btn" type="button" id="seed-btn">Seed Demo Cohort</button>
           <a class="pill-link" href="/docs">Swagger UI (/docs)</a>
-          <a class="pill-link" href="/health">Health (/health)</a>
+          <a class="pill-link" href="/health">Health</a>
         </div>
       </header>
 
-      <div class="grid">
-        <section class="card">
-          <h2>1. Register Student &amp; Track Progress</h2>
-          <p class="sub">Calls <code>POST /students</code> and <code>POST /students/{id}/progress</code>.</p>
+      <div class="main-grid">
+        <div class="stack">
+          <!-- Student Registration & Active Selector -->
+          <section class="card">
+            <div class="card-head">
+              <h2>1. Register &amp; Select Student</h2>
+              <span class="status-pill" id="streak-status-pill">No student selected</span>
+            </div>
+            <p class="sub">Calls <code>POST /students</code> and switches between cohort learners.</p>
 
-          <form id="register-form">
-            <div class="row">
+            <form id="register-form">
+              <div class="row">
+                <div>
+                  <label for="s-name">Full name</label>
+                  <input id="s-name" placeholder="e.g. Ananya Sharma" required />
+                </div>
+                <div>
+                  <label for="s-email">Email address</label>
+                  <input id="s-email" type="email" placeholder="e.g. ananya@college.edu" required />
+                </div>
+              </div>
+              <button class="btn-primary" type="submit">Register Student</button>
+            </form>
+
+            <div class="row-3">
               <div>
-                <label for="s-name">Name</label>
-                <input id="s-name" placeholder="Ananya Sharma" required />
+                <label for="student-select">Session students</label>
+                <select id="student-select">
+                  <option value="">-- Register or Seed first --</option>
+                </select>
               </div>
               <div>
-                <label for="s-email">Email</label>
-                <input id="s-email" type="email" placeholder="ananya@college.edu" required />
+                <label for="active-id">Or Student ID</label>
+                <input id="active-id" type="number" min="1" placeholder="e.g. 1" />
+              </div>
+              <div>
+                <label for="done-date">Calendar Date</label>
+                <input id="done-date" type="date" />
               </div>
             </div>
-            <button class="primary" type="submit">Register Student</button>
-          </form>
 
-          <div class="row" style="margin-top:0.85rem;">
-            <div>
-              <label for="active-id">Active Student ID</label>
-              <input id="active-id" type="number" min="1" placeholder="e.g. 1" />
+            <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+            <div class="kpis">
+              <div class="kpi"><span>Completed</span><strong id="k-count">0 / 84</strong></div>
+              <div class="kpi"><span>Completion</span><strong id="k-pct">0%</strong></div>
+              <div class="kpi"><span>Current Streak</span><strong id="k-streak">0d</strong></div>
+              <div class="kpi"><span>Longest Streak</span><strong id="k-longest">0d</strong></div>
             </div>
-            <div>
-              <label for="done-date">Calendar Date (optional backfill)</label>
-              <input id="done-date" type="date" />
+            <div class="bar"><div id="k-bar"></div></div>
+
+            <div class="card-head" style="margin-bottom:0.55rem;">
+              <span class="sub" style="margin:0;">Click any day tile (<code>D001</code>–<code>D084</code>) to mark done:</span>
+              <button class="btn-secondary" type="button" id="mark-next-btn" style="min-height:36px; padding:0.35rem 0.75rem;">
+                Mark Next Day
+              </button>
             </div>
-          </div>
+            <div class="weeks-matrix" id="weeks-matrix"></div>
+          </section>
+        </div>
 
-          <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        <div class="stack">
+          <!-- Leaderboard -->
+          <section class="card">
+            <div class="card-head">
+              <h2>2. Top 10 Leaderboard</h2>
+              <button class="btn-secondary" type="button" id="refresh-lb-btn" style="min-height:34px; padding:0.25rem 0.7rem; font-size:0.78rem;">Refresh</button>
+            </div>
+            <p class="sub">Live from <code>GET /leaderboard</code> (emails omitted for privacy).</p>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Student</th><th>Days</th><th>%</th><th>Streak</th></tr>
+                </thead>
+                <tbody id="lb-body">
+                  <tr><td colspan="5" style="color:#64748b;">No students registered yet. Try "Seed Demo Cohort"!</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
 
-          <div class="kpis">
-            <div class="kpi"><span>Completed</span><strong id="k-count">0 / 84</strong></div>
-            <div class="kpi"><span>Completion %</span><strong id="k-pct">0%</strong></div>
-            <div class="kpi"><span>Current Streak</span><strong id="k-streak">0 days</strong></div>
-          </div>
-          <div class="bar"><div id="k-bar"></div></div>
-
-          <p class="sub" style="margin-bottom:0.5rem;">Click any course day tile to mark it done:</p>
-          <div class="days-grid" id="days-grid"></div>
-        </section>
-
-        <section class="card">
-          <h2>2. Top 10 Leaderboard</h2>
-          <p class="sub">Live from <code>GET /leaderboard</code> (emails omitted for privacy).</p>
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr><th>#</th><th>Student</th><th>Days</th><th>%</th><th>Streak</th></tr>
-              </thead>
-              <tbody id="lb-body">
-                <tr><td colspan="5" style="color:#64748b;">No students registered yet.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
+          <!-- Live REST API Inspector -->
+          <section class="card inspector-card">
+            <div class="card-head">
+              <h2>3. Live API Request Inspector</h2>
+            </div>
+            <p class="sub">Inspect exact REST payloads &amp; status codes, or trigger validation checks in 1 click:</p>
+            <div class="probe-row">
+              <button class="probe-btn" type="button" id="probe-422">Test D085 (422)</button>
+              <button class="probe-btn" type="button" id="probe-404">Test ID #999 (404)</button>
+              <button class="probe-btn" type="button" id="probe-409">Test Duplicate Email (409)</button>
+            </div>
+            <div class="http-meta">
+              <span class="http-badge http-2xx" id="http-status">READY</span>
+              <code id="http-endpoint">Waiting for first API call...</code>
+            </div>
+            <pre class="json-log" id="json-log">{ "hint": "Click 'Seed Demo Cohort', register a student, or click any D001-D084 tile." }</pre>
+          </section>
+        </div>
       </div>
     </div>
 
     <script>
       const toast = document.getElementById("toast");
       const activeIdInput = document.getElementById("active-id");
+      const studentSelect = document.getElementById("student-select");
       const dateInput = document.getElementById("done-date");
-      const daysGrid = document.getElementById("days-grid");
+      const weeksMatrix = document.getElementById("weeks-matrix");
+      const statusBadge = document.getElementById("streak-status-pill");
+      const httpStatusEl = document.getElementById("http-status");
+      const httpEndpointEl = document.getElementById("http-endpoint");
+      const jsonLogEl = document.getElementById("json-log");
+
       const dayButtons = new Map();
+      let completedDaysSet = new Set();
+      let lastStudentEmail = "";
+      const knownStudents = JSON.parse(sessionStorage.getItem("consistency_students") || "[]");
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
 
       function showToast(msg, ok = true) {
         toast.textContent = msg;
         toast.className = "toast " + (ok ? "ok" : "err");
       }
 
-      for (let i = 1; i <= 84; i++) {
-        const code = "D" + String(i).padStart(3, "0");
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "day-btn";
-        btn.textContent = code;
-        btn.addEventListener("click", () => markDay(code));
-        dayButtons.set(code, btn);
-        daysGrid.appendChild(btn);
+      function logHttp(method, path, status, payload) {
+        httpStatusEl.textContent = `HTTP ${status}`;
+        httpStatusEl.className = "http-badge " + (status >= 200 && status < 300 ? "http-2xx" : "http-4xx");
+        httpEndpointEl.textContent = `${method} ${path}`;
+        jsonLogEl.textContent = JSON.stringify(payload, null, 2);
+      }
+
+      async function apiCall(method, path, body = null) {
+        const opts = { method, headers: {} };
+        if (body !== null) {
+          opts.headers["Content-Type"] = "application/json";
+          opts.body = JSON.stringify(body);
+        }
+        const res = await fetch(path, opts);
+        let data = {};
+        try {
+          data = await res.json();
+        } catch {
+          data = {};
+        }
+        logHttp(method, path, res.status, data);
+        return { ok: res.ok, status: res.status, data };
+      }
+
+      function saveKnownStudent(student) {
+        if (!knownStudents.some((s) => s.id === student.id)) {
+          knownStudents.push({ id: student.id, name: student.name, email: student.email });
+          sessionStorage.setItem("consistency_students", JSON.stringify(knownStudents));
+        }
+        renderStudentDropdown(student.id);
+      }
+
+      function renderStudentDropdown(selectedId = "") {
+        studentSelect.replaceChildren();
+        if (!knownStudents.length) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "-- Register or Seed first --";
+          studentSelect.appendChild(opt);
+          return;
+        }
+        knownStudents.forEach((s) => {
+          const opt = document.createElement("option");
+          opt.value = String(s.id);
+          opt.textContent = `#${s.id} · ${s.name}`;
+          if (String(s.id) === String(selectedId)) opt.selected = true;
+          studentSelect.appendChild(opt);
+        });
+      }
+
+      // Build 12-week grouped matrix (W1..W12, 7 days per week)
+      for (let w = 0; w < 12; w++) {
+        const row = document.createElement("div");
+        row.className = "week-row";
+        const lbl = document.createElement("span");
+        lbl.className = "week-lbl";
+        lbl.textContent = `W${w + 1}`;
+        row.appendChild(lbl);
+
+        for (let d = 1; d <= 7; d++) {
+          const num = w * 7 + d;
+          const code = "D" + String(num).padStart(3, "0");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "day-btn";
+          btn.textContent = code;
+          btn.title = `${code} (Week ${w + 1}, Day ${d})`;
+          btn.addEventListener("click", () => markDay(code));
+          dayButtons.set(code, btn);
+          row.appendChild(btn);
+        }
+        weeksMatrix.appendChild(row);
       }
 
       async function refreshStudent() {
         const id = activeIdInput.value.trim();
         if (!id) return;
         const [progRes, streakRes] = await Promise.all([
-          fetch(`/students/${id}/progress`),
-          fetch(`/students/${id}/streak`),
+          apiCall("GET", `/students/${id}/progress`),
+          apiCall("GET", `/students/${id}/streak`),
         ]);
         if (!progRes.ok) {
-          const err = await progRes.json();
-          showToast(err.detail || "Student not found.", false);
+          showToast(progRes.data.detail || "Student not found.", false);
           return;
         }
-        const prog = await progRes.json();
-        const streak = await streakRes.json();
+        const prog = progRes.data;
+        const streak = streakRes.data;
+
         document.getElementById("k-count").textContent = `${prog.completed_count} / ${prog.total_days}`;
         document.getElementById("k-pct").textContent = `${prog.completion_percentage}%`;
-        document.getElementById("k-streak").textContent = `${streak.current_streak} day${streak.current_streak === 1 ? "" : "s"}`;
+        document.getElementById("k-streak").textContent = `${streak.current_streak}d`;
+        document.getElementById("k-longest").textContent = `${streak.longest_streak}d`;
         document.getElementById("k-bar").style.width = `${prog.completion_percentage}%`;
-        const doneSet = new Set(prog.completed_days);
-        dayButtons.forEach((btn, code) => btn.classList.toggle("done", doneSet.has(code)));
+
+        if (streak.completed_today) {
+          statusBadge.textContent = "Today Completed ✓";
+          statusBadge.className = "status-pill active";
+        } else if (streak.current_streak > 0) {
+          statusBadge.textContent = "Grace Active (Do Today)";
+          statusBadge.className = "status-pill grace";
+        } else {
+          statusBadge.textContent = streak.last_active_date ? `Last active ${streak.last_active_date}` : "No tasks logged yet";
+          statusBadge.className = "status-pill";
+        }
+
+        completedDaysSet = new Set(prog.completed_days);
+        dayButtons.forEach((btn, code) => btn.classList.toggle("done", completedDaysSet.has(code)));
+        renderStudentDropdown(id);
       }
 
       async function refreshLeaderboard() {
-        const res = await fetch("/leaderboard");
-        const data = await res.json();
+        const { ok, data } = await apiCall("GET", "/leaderboard");
         const body = document.getElementById("lb-body");
-        if (!data.leaders.length) {
-          body.innerHTML = '<tr><td colspan="5" style="color:#64748b;">No students registered yet.</td></tr>';
+        if (!ok || !data.leaders || !data.leaders.length) {
+          body.innerHTML = '<tr><td colspan="5" style="color:#64748b;">No students registered yet. Try "Seed Demo Cohort"!</td></tr>';
           return;
         }
-        body.innerHTML = data.leaders.map(l => `
-          <tr>
-            <td><span class="rank-badge ${l.rank === 1 ? "rank-1" : ""}">${l.rank}</span></td>
-            <td><strong>${escapeHtml(l.name)}</strong> <span style="color:#64748b;font-size:0.78rem;">#${l.student_id}</span></td>
-            <td>${l.completed_count}</td>
-            <td>${l.completion_percentage}%</td>
-            <td>${l.current_streak}d</td>
-          </tr>
-        `).join("");
-      }
-
-      function escapeHtml(s) {
-        return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+        body.innerHTML = data.leaders
+          .map((l) => {
+            const rankClass = l.rank <= 3 ? `rank-${l.rank}` : "";
+            return `
+              <tr>
+                <td><span class="rank-badge ${rankClass}">${l.rank}</span></td>
+                <td><strong>${escapeHtml(l.name)}</strong> <span style="color:#64748b;font-size:0.78rem;">#${l.student_id}</span></td>
+                <td>${l.completed_count}</td>
+                <td>${l.completion_percentage}%</td>
+                <td>${l.current_streak}d</td>
+              </tr>
+            `;
+          })
+          .join("");
       }
 
       async function markDay(code) {
         const id = activeIdInput.value.trim();
         if (!id) {
-          showToast("Register a student or enter a Student ID first.", false);
+          showToast("Register a student, pick one, or click 'Seed Demo Cohort' first.", false);
           return;
         }
         const payload = { day: code };
         if (dateInput.value) payload.completed_date = dateInput.value;
-        const res = await fetch(`/students/${id}/progress`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        const data = await res.json();
-        if (!res.ok) {
+        const { ok, data } = await apiCall("POST", `/students/${id}/progress`, payload);
+        if (!ok) {
           showToast(data.detail || "Could not mark day.", false);
           return;
         }
-        showToast(`Marked ${code} done for student #${id}! (${data.completion_percentage}%)`, true);
-        await Promise.all([refreshStudent(), refreshLeaderboard()]);
+        showToast(`Marked ${code} done for student #${id} (${data.completion_percentage}%)`, true);
+        await refreshStudent();
+        await refreshLeaderboard();
       }
 
       document.getElementById("register-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = document.getElementById("s-name").value;
         const email = document.getElementById("s-email").value;
-        const res = await fetch("/students", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, email }),
-        });
-        const data = await res.json();
-        if (!res.ok) {
+        lastStudentEmail = email;
+        const { ok, data } = await apiCall("POST", "/students", { name, email });
+        if (!ok) {
           showToast(data.detail || "Registration failed.", false);
           return;
         }
         activeIdInput.value = data.id;
+        saveKnownStudent(data);
         showToast(`Registered ${data.name} (Student ID #${data.id})!`, true);
         e.target.reset();
-        await Promise.all([refreshStudent(), refreshLeaderboard()]);
+        await refreshStudent();
+        await refreshLeaderboard();
+      });
+
+      document.getElementById("mark-next-btn").addEventListener("click", () => {
+        for (let i = 1; i <= 84; i++) {
+          const code = "D" + String(i).padStart(3, "0");
+          if (!completedDaysSet.has(code)) {
+            markDay(code);
+            return;
+          }
+        }
+        showToast("All 84 days D001–D084 are already marked done!", true);
+      });
+
+      document.getElementById("seed-btn").addEventListener("click", async () => {
+        const isoOffset = (daysAgo) => {
+          const d = new Date(Date.now() - daysAgo * 86400000);
+          return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(d);
+        };
+        const suffix = String(Date.now()).slice(-4);
+        const cohort = [
+          { name: "Ananya Sharma", email: `ananya.${suffix}@consistency.ai`, days: [4, 3, 2, 1, 0] },
+          { name: "Rohan Verma", email: `rohan.${suffix}@consistency.ai`, days: [3, 2, 1] },
+          { name: "Priya Nair", email: `priya.${suffix}@consistency.ai`, days: [2, 1, 0] },
+          { name: "Kabir Patel", email: `kabir.${suffix}@consistency.ai`, days: [6, 5] },
+        ];
+        let firstId = null;
+        for (const member of cohort) {
+          const reg = await apiCall("POST", "/students", { name: member.name, email: member.email });
+          if (reg.ok) {
+            if (!firstId) firstId = reg.data.id;
+            lastStudentEmail = member.email;
+            saveKnownStudent(reg.data);
+            for (let idx = 0; idx < member.days.length; idx++) {
+              const code = "D" + String(idx + 1).padStart(3, "0");
+              await apiCall("POST", `/students/${reg.data.id}/progress`, {
+                day: code,
+                completed_date: isoOffset(member.days[idx]),
+              });
+            }
+          }
+        }
+        if (firstId) {
+          activeIdInput.value = firstId;
+          showToast(`Seeded 4 demo students starting at #${firstId}! Click Leaderboard or any tile.`, true);
+          await refreshStudent();
+          await refreshLeaderboard();
+        }
+      });
+
+      studentSelect.addEventListener("change", () => {
+        if (studentSelect.value) {
+          activeIdInput.value = studentSelect.value;
+          refreshStudent();
+        }
       });
 
       activeIdInput.addEventListener("change", refreshStudent);
+      document.getElementById("refresh-lb-btn").addEventListener("click", refreshLeaderboard);
+
+      document.getElementById("probe-422").addEventListener("click", async () => {
+        const id = activeIdInput.value.trim() || "1";
+        const r = await apiCall("POST", `/students/${id}/progress`, { day: "D085" });
+        showToast(`Probe D085 -> HTTP ${r.status}: ${r.data.detail || "Validation error"}`, false);
+      });
+
+      document.getElementById("probe-404").addEventListener("click", async () => {
+        const r = await apiCall("GET", "/students/999/progress");
+        showToast(`Probe #999 -> HTTP ${r.status}: ${r.data.detail}`, false);
+      });
+
+      document.getElementById("probe-409").addEventListener("click", async () => {
+        const email = lastStudentEmail || "ananya@college.edu";
+        await apiCall("POST", "/students", { name: "Probe User", email });
+        const r = await apiCall("POST", "/students", { name: "Duplicate Probe", email });
+        showToast(`Probe duplicate '${email}' -> HTTP ${r.status}: ${r.data.detail}`, false);
+      });
+
+      renderStudentDropdown();
       refreshLeaderboard();
     </script>
   </body>

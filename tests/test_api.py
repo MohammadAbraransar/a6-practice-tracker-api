@@ -46,7 +46,8 @@ def test_dashboard_serves_html(client):
     res = test_client.get("/dashboard")
     assert res.status_code == 200
     assert "text/html" in res.headers["content-type"]
-    assert "Consistency.AI Practice Tracker" in res.text
+    assert "Daily Practice Tracker" in res.text
+    assert "Live API Request Inspector" in res.text
 
 
 def test_create_student_normalizes_email_and_name(client):
