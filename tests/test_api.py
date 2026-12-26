@@ -38,6 +38,15 @@ def test_health_and_root(client):
     root_res = test_client.get("/")
     assert root_res.status_code == 200
     assert "POST /students" in root_res.json()["endpoints"]
+    assert root_res.json()["dashboard"] == "/dashboard"
+
+
+def test_dashboard_serves_html(client):
+    test_client, _ = client
+    res = test_client.get("/dashboard")
+    assert res.status_code == 200
+    assert "text/html" in res.headers["content-type"]
+    assert "Consistency.AI Practice Tracker" in res.text
 
 
 def test_create_student_normalizes_email_and_name(client):

@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import sqlite3
 from contextlib import asynccontextmanager
+from pathlib import Path as FilePath
 
 from fastapi import FastAPI, HTTPException, Path, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
 
 from app.config import (
     LEADERBOARD_LIMIT,
@@ -73,10 +75,14 @@ def _require_student(conn: sqlite3.Connection, student_id: int) -> sqlite3.Row:
     return row
 
 
+DASHBOARD_FILE = FilePath(__file__).resolve().parent / "static" / "dashboard.html"
+
+
 @app.get("/", tags=["meta"])
 def root() -> dict:
     return {
         "service": "Consistency.AI Daily Practice Tracker API",
+        "dashboard": "/dashboard",
         "docs": "/docs",
         "health": "/health",
         "endpoints": [
@@ -87,6 +93,12 @@ def root() -> dict:
             "GET /leaderboard",
         ],
     }
+
+
+@app.get("/dashboard", response_class=HTMLResponse, include_in_schema=False)
+def dashboard() -> HTMLResponse:
+    """Serve a lightweight interactive console for trying the REST endpoints."""
+    return HTMLResponse(content=DASHBOARD_FILE.read_text(encoding="utf-8"))
 
 
 @app.get("/health", tags=["meta"])

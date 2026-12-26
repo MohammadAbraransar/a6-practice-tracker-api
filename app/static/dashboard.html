@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Consistency.AI — Practice Tracker Console</title>
+    <style>
+      :root {
+        --blue: #2563eb;
+        --sky: #4fb3f0;
+        --ink: #0b1220;
+        --muted: #475569;
+        --bg: #f2f5fd;
+        --surface: #ffffff;
+        --border: #d8e1f2;
+        --ok: #047857;
+        --ok-bg: #ecfdf5;
+        --err: #b91c1c;
+        --err-bg: #fef2f2;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.5;
+      }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+      .hero {
+        background: linear-gradient(125deg, #0b1220 0%, #173b85 55%, #2563eb 100%);
+        color: #fff;
+        padding: 1.65rem 1.85rem;
+        border-radius: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.4rem;
+        box-shadow: 0 16px 36px rgba(11, 18, 32, 0.14);
+      }
+      .hero h1 { margin: 0 0 0.25rem; font-size: 1.65rem; letter-spacing: -0.02em; }
+      .hero p { margin: 0; color: rgba(255,255,255,0.85); font-size: 0.94rem; }
+      .hero-links { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+      .pill-link {
+        text-decoration: none;
+        padding: 0.5rem 0.95rem;
+        border-radius: 10px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        background: rgba(255,255,255,0.14);
+        border: 1px solid rgba(255,255,255,0.28);
+        color: #fff;
+      }
+      .pill-link:hover { background: rgba(255,255,255,0.24); }
+      .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 1.25rem; }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 1.35rem;
+        box-shadow: 0 4px 16px rgba(11, 18, 32, 0.05);
+      }
+      .card h2 { margin: 0 0 0.25rem; font-size: 1.12rem; }
+      .sub { margin: 0 0 1rem; color: var(--muted); font-size: 0.86rem; }
+      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-bottom: 0.65rem; }
+      label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--ink); }
+      input {
+        width: 100%; padding: 0.62rem 0.78rem; border-radius: 10px;
+        border: 1.5px solid var(--border); font: inherit; font-size: 0.9rem;
+      }
+      input:focus { outline: none; border-color: var(--blue); }
+      button.primary {
+        background: var(--blue); color: #fff; border: 0; border-radius: 10px;
+        padding: 0.66rem 1.1rem; font: inherit; font-size: 0.9rem; font-weight: 600;
+        cursor: pointer; width: 100%;
+      }
+      button.primary:hover { background: #1d4ed8; }
+      .toast {
+        margin-top: 0.75rem; padding: 0.62rem 0.85rem; border-radius: 10px;
+        font-size: 0.85rem; font-weight: 600; display: none;
+      }
+      .toast.ok { display: block; background: var(--ok-bg); color: var(--ok); }
+      .toast.err { display: block; background: var(--err-bg); color: var(--err); }
+      .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; margin: 1rem 0; }
+      .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem; }
+      .kpi span { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+      .kpi strong { font-size: 1.35rem; color: var(--ink); }
+      .bar { height: 10px; border-radius: 999px; background: var(--bg); overflow: hidden; margin-bottom: 1rem; }
+      .bar > div { height: 100%; background: linear-gradient(90deg, var(--blue), var(--sky)); width: 0%; transition: width 0.3s ease; }
+      .days-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; }
+      .day-btn {
+        border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+        border-radius: 6px; padding: 0.36rem 0.1rem; font-size: 0.68rem; font-weight: 700;
+        cursor: pointer; transition: transform 0.1s ease, background-color 0.15s ease;
+      }
+      .day-btn:hover { transform: scale(1.06); border-color: var(--blue); }
+      .day-btn.done { background: var(--blue); border-color: var(--blue); color: #fff; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+      th, td { text-align: left; padding: 0.58rem 0.45rem; border-bottom: 1px solid var(--border); }
+      th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+      .rank-badge {
+        display: inline-grid; place-items: center; width: 24px; height: 24px;
+        border-radius: 999px; background: var(--bg); font-weight: 700; font-size: 0.78rem;
+      }
+      .rank-1 { background: var(--blue); color: #fff; }
+      @media (max-width: 900px) {
+        .grid { grid-template-columns: 1fr; }
+        .days-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+      }
+      @media (max-width: 520px) {
+        .row, .kpis { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <div>
+          <h1>Consistency.AI Practice Tracker</h1>
+          <p>Live interactive console powered directly by the 5 FastAPI REST endpoints (D001–D084, streaks &amp; leaderboard).</p>
+        </div>
+        <div class="hero-links">
+          <a class="pill-link" href="/docs">Swagger UI (/docs)</a>
+          <a class="pill-link" href="/health">Health (/health)</a>
+        </div>
+      </header>
+
+      <div class="grid">
+        <section class="card">
+          <h2>1. Register Student &amp; Track Progress</h2>
+          <p class="sub">Calls <code>POST /students</code> and <code>POST /students/{id}/progress</code>.</p>
+
+          <form id="register-form">
+            <div class="row">
+              <div>
+                <label for="s-name">Name</label>
+                <input id="s-name" placeholder="Ananya Sharma" required />
+              </div>
+              <div>
+                <label for="s-email">Email</label>
+                <input id="s-email" type="email" placeholder="ananya@college.edu" required />
+              </div>
+            </div>
+            <button class="primary" type="submit">Register Student</button>
+          </form>
+
+          <div class="row" style="margin-top:0.85rem;">
+            <div>
+              <label for="active-id">Active Student ID</label>
+              <input id="active-id" type="number" min="1" placeholder="e.g. 1" />
+            </div>
+            <div>
+              <label for="done-date">Calendar Date (optional backfill)</label>
+              <input id="done-date" type="date" />
+            </div>
+          </div>
+
+          <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+          <div class="kpis">
+            <div class="kpi"><span>Completed</span><strong id="k-count">0 / 84</strong></div>
+            <div class="kpi"><span>Completion %</span><strong id="k-pct">0%</strong></div>
+            <div class="kpi"><span>Current Streak</span><strong id="k-streak">0 days</strong></div>
+          </div>
+          <div class="bar"><div id="k-bar"></div></div>
+
+          <p class="sub" style="margin-bottom:0.5rem;">Click any course day tile to mark it done:</p>
+          <div class="days-grid" id="days-grid"></div>
+        </section>
+
+        <section class="card">
+          <h2>2. Top 10 Leaderboard</h2>
+          <p class="sub">Live from <code>GET /leaderboard</code> (emails omitted for privacy).</p>
+          <table>
+            <thead>
+              <tr><th>#</th><th>Student</th><th>Days</th><th>%</th><th>Streak</th></tr>
+            </thead>
+            <tbody id="lb-body">
+              <tr><td colspan="5" style="color:#64748b;">No students registered yet.</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const toast = document.getElementById("toast");
+      const activeIdInput = document.getElementById("active-id");
+      const dateInput = document.getElementById("done-date");
+      const daysGrid = document.getElementById("days-grid");
+      const dayButtons = new Map();
+
+      function showToast(msg, ok = true) {
+        toast.textContent = msg;
+        toast.className = "toast " + (ok ? "ok" : "err");
+      }
+
+      for (let i = 1; i <= 84; i++) {
+        const code = "D" + String(i).padStart(3, "0");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-btn";
+        btn.textContent = code;
+        btn.addEventListener("click", () => markDay(code));
+        dayButtons.set(code, btn);
+        daysGrid.appendChild(btn);
+      }
+
+      async function refreshStudent() {
+        const id = activeIdInput.value.trim();
+        if (!id) return;
+        const [progRes, streakRes] = await Promise.all([
+          fetch(`/students/${id}/progress`),
+          fetch(`/students/${id}/streak`),
+        ]);
+        if (!progRes.ok) {
+          const err = await progRes.json();
+          showToast(err.detail || "Student not found.", false);
+          return;
+        }
+        const prog = await progRes.json();
+        const streak = await streakRes.json();
+        document.getElementById("k-count").textContent = `${prog.completed_count} / ${prog.total_days}`;
+        document.getElementById("k-pct").textContent = `${prog.completion_percentage}%`;
+        document.getElementById("k-streak").textContent = `${streak.current_streak} day${streak.current_streak === 1 ? "" : "s"}`;
+        document.getElementById("k-bar").style.width = `${prog.completion_percentage}%`;
+        const doneSet = new Set(prog.completed_days);
+        dayButtons.forEach((btn, code) => btn.classList.toggle("done", doneSet.has(code)));
+      }
+
+      async function refreshLeaderboard() {
+        const res = await fetch("/leaderboard");
+        const data = await res.json();
+        const body = document.getElementById("lb-body");
+        if (!data.leaders.length) {
+          body.innerHTML = '<tr><td colspan="5" style="color:#64748b;">No students registered yet.</td></tr>';
+          return;
+        }
+        body.innerHTML = data.leaders.map(l => `
+          <tr>
+            <td><span class="rank-badge ${l.rank === 1 ? "rank-1" : ""}">${l.rank}</span></td>
+            <td><strong>${escapeHtml(l.name)}</strong> <span style="color:#64748b;font-size:0.78rem;">#${l.student_id}</span></td>
+            <td>${l.completed_count}</td>
+            <td>${l.completion_percentage}%</td>
+            <td>${l.current_streak}d</td>
+          </tr>
+        `).join("");
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+      }
+
+      async function markDay(code) {
+        const id = activeIdInput.value.trim();
+        if (!id) {
+          showToast("Register a student or enter a Student ID first.", false);
+          return;
+        }
+        const payload = { day: code };
+        if (dateInput.value) payload.completed_date = dateInput.value;
+        const res = await fetch(`/students/${id}/progress`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.detail || "Could not mark day.", false);
+          return;
+        }
+        showToast(`Marked ${code} done for student #${id}! (${data.completion_percentage}%)`, true);
+        await Promise.all([refreshStudent(), refreshLeaderboard()]);
+      }
+
+      document.getElementById("register-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = document.getElementById("s-name").value;
+        const email = document.getElementById("s-email").value;
+        const res = await fetch("/students", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.detail || "Registration failed.", false);
+          return;
+        }
+        activeIdInput.value = data.id;
+        showToast(`Registered ${data.name} (Student ID #${data.id})!`, true);
+        e.target.reset();
+        await Promise.all([refreshStudent(), refreshLeaderboard()]);
+      });
+
+      activeIdInput.addEventListener("change", refreshStudent);
+      refreshLeaderboard();
+    </script>
+  </body>
+</html>

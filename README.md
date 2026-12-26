@@ -13,7 +13,7 @@ A clean, tested REST API built with **FastAPI**, **Pydantic v2**, and **SQLite**
 | `GET` | `/leaderboard` | Return top 10 students by days completed (no emails exposed) | `200` |
 | `GET` | `/health` | Service health check for Render / Railway | `200` |
 
-Interactive OpenAPI docs are available at **`/docs`** (Swagger UI) and **`/redoc`**.
+Interactive OpenAPI docs are available at **`/docs`** (Swagger UI) and **`/redoc`**, plus a lightweight live **Practice Tracker Console** at **`/dashboard`** wired directly to the 5 REST endpoints (register students, click `D001`–`D084` tiles, inspect streaks, and view the live top-10 leaderboard).
 
 ## Streak Logic
 
@@ -47,7 +47,7 @@ Server starts at `http://127.0.0.1:8000` (Swagger UI at `http://127.0.0.1:8000/d
 pytest -v
 ```
 
-Includes **23 automated pytest test cases** (covering registration, email normalization, duplicate rejection, `D001`–`D084` bounds validation, duplicate day `409`, future-date rejection, `404` unknown student, completion percentage math, same-day deduplication, grace-period streak, broken streak, longest streak, top-10 leaderboard ordering, and email privacy).
+Includes **24 automated pytest test cases** (covering registration, email normalization, duplicate rejection, `D001`–`D084` bounds validation, duplicate day `409`, future-date rejection, `404` unknown student, completion percentage math, same-day deduplication, grace-period streak, broken streak, longest streak, top-10 leaderboard ordering, email privacy, and `/dashboard`).
 
 ## Postman & curl Examples
 
@@ -57,7 +57,8 @@ Includes **23 automated pytest test cases** (covering registration, email normal
 
 ## Deploy (Render / Railway)
 
-- **Render:** Push this repo to GitHub → **New → Web Service** (or Blueprint using [`render.yaml`](render.yaml)). Health check path is `/health`.
+- **Render (Free, no card):** **New → Web Service** (do **not** pick Blueprint) → Python 3 → Build: `pip install -r requirements.txt` → Start: `uvicorn app.main:app --host 0.0.0.0 --port $PORT` → Instance Type: **Free ($0/mo)**. Health check path: `/health`.
+- **Hugging Face Spaces / Docker (Free, no card):** Uses the included [`Dockerfile`](Dockerfile) (port `7860`).
 - **Railway:** Push this repo to GitHub → **New Project → Deploy from GitHub repo** (uses [`Procfile`](Procfile) automatically).
 
 > **Note:** On free ephemeral hosting tiers, SQLite data resets on container restart. For persistent production storage, mount a persistent disk or swap `app/db.py` to Postgres using `DATABASE_URL`.
