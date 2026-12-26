@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Consistency.AI — Practice Tracker &amp; REST Console</title>
+    <title>Consistency.AI — Daily Practice Tracker &amp; REST Console</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -58,7 +58,6 @@
         padding: clamp(0.9rem, 2.8vw, 1.75rem) clamp(0.85rem, 3vw, 1.5rem) 3rem;
       }
 
-      /* Hero Bar */
       .hero {
         background: linear-gradient(128deg, #0b1220 0%, #173b85 55%, #2563eb 100%);
         color: #fff;
@@ -69,7 +68,7 @@
         justify-content: space-between;
         align-items: center;
         gap: 1rem;
-        margin-bottom: 1.25rem;
+        margin-bottom: 1.1rem;
         box-shadow: var(--shadow-md);
       }
 
@@ -98,15 +97,10 @@
         margin: 0;
         color: rgba(255, 255, 255, 0.86);
         font-size: clamp(0.84rem, 1.7vw, 0.96rem);
-        max-width: 62ch;
+        max-width: 64ch;
       }
 
-      .hero-actions {
-        display: flex;
-        gap: 0.55rem;
-        flex-wrap: wrap;
-        align-items: center;
-      }
+      .hero-actions { display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: center; }
 
       .pill-btn, .pill-link {
         text-decoration: none;
@@ -127,7 +121,6 @@
         border: 1px solid rgba(255, 255, 255, 0.28);
         color: #fff;
       }
-
       .pill-link:hover { background: rgba(255, 255, 255, 0.24); }
 
       .pill-btn {
@@ -136,8 +129,75 @@
         color: var(--ink);
         font-family: inherit;
       }
-
       .pill-btn:hover { background: #74c4f4; transform: translateY(-1px); }
+
+      /* Account Banner */
+      .account-bar {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 0.85rem 1.15rem;
+        margin-bottom: 1.15rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .account-info { font-size: 0.9rem; color: var(--muted); }
+      .account-info strong { color: var(--ink); }
+
+      .token-badge {
+        display: inline-block;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 0.14rem 0.52rem;
+        border-radius: 999px;
+        background: var(--ok-bg);
+        color: var(--ok);
+        margin-left: 0.4rem;
+      }
+
+      .auth-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: clamp(1rem, 2.5vw, 1.4rem);
+        margin-bottom: 1.25rem;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .auth-card[hidden] { display: none; }
+
+      .auth-tabs {
+        display: inline-grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.35rem;
+        background: var(--bg);
+        padding: 0.25rem;
+        border-radius: 10px;
+        margin-bottom: 0.9rem;
+      }
+
+      .auth-tab {
+        border: 0;
+        background: transparent;
+        padding: 0.45rem 1rem;
+        border-radius: 8px;
+        font: inherit;
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: var(--muted);
+        cursor: pointer;
+      }
+
+      .auth-tab.is-active {
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: var(--shadow-sm);
+      }
 
       /* Main layout */
       .main-grid {
@@ -173,11 +233,7 @@
         letter-spacing: -0.015em;
       }
 
-      .sub {
-        margin: 0 0 0.95rem;
-        color: var(--muted);
-        font-size: 0.85rem;
-      }
+      .sub { margin: 0 0 0.95rem; color: var(--muted); font-size: 0.85rem; }
 
       .sub code {
         background: rgba(37, 99, 235, 0.08);
@@ -186,20 +242,9 @@
         font-size: 0.84em;
       }
 
-      .row {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.7rem;
-        margin-bottom: 0.7rem;
-      }
-
-      .row-3 {
-        display: grid;
-        grid-template-columns: 1.2fr 1fr 0.9fr;
-        gap: 0.65rem;
-        align-items: end;
-        margin-top: 0.85rem;
-      }
+      .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; margin-bottom: 0.7rem; }
+      .row-3 { display: grid; grid-template-columns: 1.2fr 1fr 0.9fr; gap: 0.65rem; align-items: end; margin-top: 0.85rem; }
+      .row-auth { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.7rem; align-items: end; }
 
       label {
         display: block;
@@ -241,7 +286,6 @@
         min-height: 44px;
         transition: background-color 0.16s ease;
       }
-
       button.btn-primary:hover { background: var(--blue-dark); }
 
       button.btn-secondary {
@@ -249,15 +293,14 @@
         color: var(--ink);
         border: 1.5px solid var(--border);
         border-radius: 10px;
-        padding: 0.62rem 0.85rem;
+        padding: 0.56rem 0.9rem;
         font: inherit;
         font-size: 0.85rem;
         font-weight: 600;
         cursor: pointer;
-        min-height: 44px;
+        min-height: 42px;
         transition: border-color 0.15s ease, color 0.15s ease;
       }
-
       button.btn-secondary:hover { border-color: var(--blue); color: var(--blue); }
 
       .toast {
@@ -269,86 +312,24 @@
         display: none;
         overflow-wrap: anywhere;
       }
-
       .toast.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid #a7f3d0; }
       .toast.err { display: block; background: var(--err-bg); color: var(--err); border: 1px solid #fecaca; }
 
-      /* KPIs */
-      .kpis {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.65rem;
-        margin: 1rem 0 0.75rem;
-      }
+      .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.65rem; margin: 1rem 0 0.75rem; }
+      .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem 0.8rem; min-width: 0; }
+      .kpi span { display: block; font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+      .kpi strong { font-family: var(--font-display); font-size: clamp(1.08rem, 2.3vw, 1.32rem); color: var(--ink); }
 
-      .kpi {
-        background: var(--bg);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 0.75rem 0.8rem;
-        min-width: 0;
-      }
-
-      .kpi span {
-        display: block;
-        font-size: 0.7rem;
-        font-weight: 700;
-        color: var(--muted);
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-      }
-
-      .kpi strong {
-        font-family: var(--font-display);
-        font-size: clamp(1.08rem, 2.3vw, 1.32rem);
-        color: var(--ink);
-      }
-
-      .status-pill {
-        font-size: 0.74rem;
-        font-weight: 700;
-        padding: 0.2rem 0.62rem;
-        border-radius: 999px;
-        background: var(--bg);
-        color: var(--muted);
-      }
-
+      .status-pill { font-size: 0.74rem; font-weight: 700; padding: 0.2rem 0.62rem; border-radius: 999px; background: var(--bg); color: var(--muted); }
       .status-pill.active { background: var(--ok-bg); color: var(--ok); }
       .status-pill.grace { background: var(--warn-bg); color: var(--warn); }
 
-      .bar {
-        height: 10px;
-        border-radius: 999px;
-        background: var(--bg);
-        overflow: hidden;
-        margin-bottom: 1rem;
-      }
+      .bar { height: 10px; border-radius: 999px; background: var(--bg); overflow: hidden; margin-bottom: 1rem; }
+      .bar > div { height: 100%; background: linear-gradient(90deg, var(--blue), var(--sky)); width: 0%; transition: width 0.3s ease; }
 
-      .bar > div {
-        height: 100%;
-        background: linear-gradient(90deg, var(--blue), var(--sky));
-        width: 0%;
-        transition: width 0.3s ease;
-      }
-
-      /* 12-week grouped day matrix */
-      .weeks-matrix {
-        display: grid;
-        gap: 6px;
-      }
-
-      .week-row {
-        display: grid;
-        grid-template-columns: 38px repeat(7, minmax(0, 1fr));
-        gap: 5px;
-        align-items: center;
-      }
-
-      .week-lbl {
-        font-size: 0.72rem;
-        font-weight: 700;
-        color: var(--muted);
-      }
+      .weeks-matrix { display: grid; gap: 6px; }
+      .week-row { display: grid; grid-template-columns: 38px repeat(7, minmax(0, 1fr)); gap: 5px; align-items: center; }
+      .week-lbl { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
 
       .day-btn {
         border: 1px solid var(--border);
@@ -362,47 +343,24 @@
         min-height: 35px;
         transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
       }
-
       .day-btn:hover { transform: scale(1.05); border-color: var(--blue); }
       .day-btn.done { background: var(--blue); border-color: var(--blue); color: #fff; }
 
-      /* Leaderboard table */
       .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
       table { width: 100%; min-width: 340px; border-collapse: collapse; font-size: 0.87rem; }
       th, td { text-align: left; padding: 0.62rem 0.45rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
       th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 
-      .rank-badge {
-        display: inline-grid;
-        place-items: center;
-        width: 24px;
-        height: 24px;
-        border-radius: 999px;
-        background: var(--bg);
-        font-weight: 700;
-        font-size: 0.76rem;
-      }
-
+      .rank-badge { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 999px; background: var(--bg); font-weight: 700; font-size: 0.76rem; }
       .rank-1 { background: var(--blue); color: #fff; }
       .rank-2 { background: var(--sky-soft); color: var(--ink); }
       .rank-3 { background: var(--ink); color: #fff; }
 
-      /* Live API Inspector */
-      .inspector-card {
-        background: var(--ink);
-        color: #e2e8f0;
-        border-color: #1e293b;
-      }
-
+      .inspector-card { background: var(--ink); color: #e2e8f0; border-color: #1e293b; }
       .inspector-card h2 { color: #fff; }
       .inspector-card .sub { color: #94a3b8; }
 
-      .probe-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.45rem;
-        margin-bottom: 0.85rem;
-      }
+      .probe-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.85rem; }
 
       .probe-btn {
         background: rgba(255, 255, 255, 0.08);
@@ -416,25 +374,10 @@
         cursor: pointer;
         min-height: 36px;
       }
-
       .probe-btn:hover { background: rgba(79, 179, 240, 0.22); border-color: var(--sky); }
 
-      .http-meta {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.5rem;
-        margin-bottom: 0.5rem;
-        font-size: 0.8rem;
-      }
-
-      .http-badge {
-        padding: 0.15rem 0.55rem;
-        border-radius: 6px;
-        font-weight: 700;
-        font-family: ui-monospace, monospace;
-      }
-
+      .http-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.8rem; }
+      .http-badge { padding: 0.15rem 0.55rem; border-radius: 6px; font-weight: 700; font-family: ui-monospace, monospace; }
       .http-2xx { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
       .http-4xx { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
 
@@ -451,10 +394,7 @@
         overflow: auto;
       }
 
-      @media (max-width: 1000px) {
-        .main-grid { grid-template-columns: 1fr; }
-      }
-
+      @media (max-width: 1000px) { .main-grid { grid-template-columns: 1fr; } }
       @media (max-width: 640px) {
         .row, .row-3 { grid-template-columns: 1fr; }
         .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -463,7 +403,6 @@
         .hero-actions { width: 100%; }
         .pill-btn, .pill-link { flex: 1 1 auto; }
       }
-
       @media (max-width: 380px) {
         .kpis { grid-template-columns: 1fr; }
         .week-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -477,48 +416,102 @@
         <div>
           <span class="hero-kicker">Consistency.AI &middot; Assignment A6</span>
           <h1>Daily Practice Tracker &amp; REST Console</h1>
-          <p>Interactive client wired to all 5 FastAPI endpoints (<code>D001–D084</code> progress, calendar-day streaks, validation errors &amp; top-10 leaderboard).</p>
+          <p>Authenticated student portal &amp; API workspace wired to <code>/auth/*</code>, <code>D001–D084</code> progress, calendar-day streaks, and the top-10 leaderboard.</p>
         </div>
         <div class="hero-actions">
-          <button class="pill-btn" type="button" id="seed-btn">Seed Demo Cohort</button>
+          <button class="pill-btn" type="button" id="seed-btn">Seed Sample Cohort</button>
           <a class="pill-link" href="/docs">Swagger UI (/docs)</a>
           <a class="pill-link" href="/health">Health</a>
         </div>
       </header>
 
+      <!-- Account Session Bar -->
+      <div class="account-bar">
+        <div class="account-info" id="account-info">
+          <strong>Not signed in</strong> &middot; Sign in or create an account to auto-link your student ID with a Bearer token.
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn-secondary" type="button" id="toggle-auth-btn">Sign In / Register</button>
+          <button class="btn-secondary" type="button" id="signout-btn" hidden>Sign Out</button>
+        </div>
+      </div>
+
+      <!-- Inline Sign-In / Register Card -->
+      <section class="auth-card" id="auth-card" hidden>
+        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button class="auth-tab is-active" type="button" id="tab-login" role="tab" aria-selected="true">Sign In</button>
+          <button class="auth-tab" type="button" id="tab-register" role="tab" aria-selected="false">Create Account</button>
+        </div>
+
+        <form id="auth-login-form">
+          <div class="row-auth">
+            <div>
+              <label for="a-login-email">Email</label>
+              <input id="a-login-email" type="email" autocomplete="email" placeholder="ananya@college.edu" required />
+            </div>
+            <div>
+              <label for="a-login-pass">Password</label>
+              <input id="a-login-pass" type="password" autocomplete="current-password" placeholder="Your password" required />
+            </div>
+            <div>
+              <button class="btn-primary" type="submit">Sign In (POST /auth/login)</button>
+            </div>
+          </div>
+        </form>
+
+        <form id="auth-register-form" hidden>
+          <div class="row-auth">
+            <div>
+              <label for="a-reg-name">Full Name</label>
+              <input id="a-reg-name" autocomplete="name" placeholder="Ananya Sharma" required />
+            </div>
+            <div>
+              <label for="a-reg-email">Email</label>
+              <input id="a-reg-email" type="email" autocomplete="email" placeholder="ananya@college.edu" required />
+            </div>
+            <div>
+              <label for="a-reg-pass">Password (6+ chars)</label>
+              <input id="a-reg-pass" type="password" autocomplete="new-password" placeholder="Minimum 6 characters" required />
+            </div>
+            <div>
+              <button class="btn-primary" type="submit">Create Account (POST /auth/register)</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
       <div class="main-grid">
         <div class="stack">
-          <!-- Student Registration & Active Selector -->
           <section class="card">
             <div class="card-head">
-              <h2>1. Register &amp; Select Student</h2>
+              <h2>1. Student Progress Workspace</h2>
               <span class="status-pill" id="streak-status-pill">No student selected</span>
             </div>
-            <p class="sub">Calls <code>POST /students</code> and switches between cohort learners.</p>
+            <p class="sub">Register via <code>POST /auth/register</code> above or add an unauthenticated student record via <code>POST /students</code>.</p>
 
             <form id="register-form">
               <div class="row">
                 <div>
-                  <label for="s-name">Full name</label>
-                  <input id="s-name" placeholder="e.g. Ananya Sharma" required />
+                  <label for="s-name">Student name</label>
+                  <input id="s-name" placeholder="e.g. Rohan Verma" required />
                 </div>
                 <div>
-                  <label for="s-email">Email address</label>
-                  <input id="s-email" type="email" placeholder="e.g. ananya@college.edu" required />
+                  <label for="s-email">Student email</label>
+                  <input id="s-email" type="email" placeholder="e.g. rohan@college.edu" required />
                 </div>
               </div>
-              <button class="btn-primary" type="submit">Register Student</button>
+              <button class="btn-primary" type="submit">Quick-Add Student (POST /students)</button>
             </form>
 
             <div class="row-3">
               <div>
                 <label for="student-select">Session students</label>
                 <select id="student-select">
-                  <option value="">-- Register or Seed first --</option>
+                  <option value="">-- Sign in or Register --</option>
                 </select>
               </div>
               <div>
-                <label for="active-id">Or Student ID</label>
+                <label for="active-id">Active Student ID</label>
                 <input id="active-id" type="number" min="1" placeholder="e.g. 1" />
               </div>
               <div>
@@ -548,7 +541,6 @@
         </div>
 
         <div class="stack">
-          <!-- Leaderboard -->
           <section class="card">
             <div class="card-head">
               <h2>2. Top 10 Leaderboard</h2>
@@ -561,34 +553,35 @@
                   <tr><th>#</th><th>Student</th><th>Days</th><th>%</th><th>Streak</th></tr>
                 </thead>
                 <tbody id="lb-body">
-                  <tr><td colspan="5" style="color:#64748b;">No students registered yet. Try "Seed Demo Cohort"!</td></tr>
+                  <tr><td colspan="5" style="color:#64748b;">No students registered yet.</td></tr>
                 </tbody>
               </table>
             </div>
           </section>
 
-          <!-- Live REST API Inspector -->
           <section class="card inspector-card">
             <div class="card-head">
               <h2>3. Live API Request Inspector</h2>
             </div>
-            <p class="sub">Inspect exact REST payloads &amp; status codes, or trigger validation checks in 1 click:</p>
+            <p class="sub">Watch every REST call &amp; status code, or run quick error probes:</p>
             <div class="probe-row">
+              <button class="probe-btn" type="button" id="probe-401">Test /auth/me (401)</button>
               <button class="probe-btn" type="button" id="probe-422">Test D085 (422)</button>
               <button class="probe-btn" type="button" id="probe-404">Test ID #999 (404)</button>
-              <button class="probe-btn" type="button" id="probe-409">Test Duplicate Email (409)</button>
+              <button class="probe-btn" type="button" id="probe-409">Test Dup Email (409)</button>
             </div>
             <div class="http-meta">
               <span class="http-badge http-2xx" id="http-status">READY</span>
               <code id="http-endpoint">Waiting for first API call...</code>
             </div>
-            <pre class="json-log" id="json-log">{ "hint": "Click 'Seed Demo Cohort', register a student, or click any D001-D084 tile." }</pre>
+            <pre class="json-log" id="json-log">{ "status": "Console ready. Register, sign in, or click any D001-D084 tile." }</pre>
           </section>
         </div>
       </div>
     </div>
 
     <script>
+      const TOKEN_KEY = "consistency_a6_token";
       const toast = document.getElementById("toast");
       const activeIdInput = document.getElementById("active-id");
       const studentSelect = document.getElementById("student-select");
@@ -598,6 +591,14 @@
       const httpStatusEl = document.getElementById("http-status");
       const httpEndpointEl = document.getElementById("http-endpoint");
       const jsonLogEl = document.getElementById("json-log");
+      const accountInfoEl = document.getElementById("account-info");
+      const toggleAuthBtn = document.getElementById("toggle-auth-btn");
+      const signoutBtn = document.getElementById("signout-btn");
+      const authCard = document.getElementById("auth-card");
+      const tabLogin = document.getElementById("tab-login");
+      const tabRegister = document.getElementById("tab-register");
+      const authLoginForm = document.getElementById("auth-login-form");
+      const authRegisterForm = document.getElementById("auth-register-form");
 
       const dayButtons = new Map();
       let completedDaysSet = new Set();
@@ -620,21 +621,49 @@
         jsonLogEl.textContent = JSON.stringify(payload, null, 2);
       }
 
-      async function apiCall(method, path, body = null) {
+      async function apiCall(method, path, body = null, token = null) {
         const opts = { method, headers: {} };
+        if (token) opts.headers["Authorization"] = `Bearer ${token}`;
         if (body !== null) {
           opts.headers["Content-Type"] = "application/json";
           opts.body = JSON.stringify(body);
         }
         const res = await fetch(path, opts);
         let data = {};
-        try {
-          data = await res.json();
-        } catch {
-          data = {};
-        }
+        try { data = await res.json(); } catch { data = {}; }
         logHttp(method, path, res.status, data);
         return { ok: res.ok, status: res.status, data };
+      }
+
+      function setSignedOutUI() {
+        localStorage.removeItem(TOKEN_KEY);
+        accountInfoEl.innerHTML = "<strong>Not signed in</strong> &middot; Sign in or create an account to auto-link your student ID with a Bearer token.";
+        toggleAuthBtn.hidden = false;
+        signoutBtn.hidden = true;
+      }
+
+      function setSignedInUI(user) {
+        accountInfoEl.innerHTML =
+          `<strong>Signed in as ${escapeHtml(user.name)}</strong> ` +
+          `(${escapeHtml(user.email)} &middot; Student #${user.student_id})` +
+          `<span class="token-badge">Bearer Token Verified</span>`;
+        toggleAuthBtn.hidden = true;
+        signoutBtn.hidden = false;
+        authCard.hidden = true;
+        activeIdInput.value = user.student_id;
+        saveKnownStudent({ id: user.student_id, name: user.name, email: user.email });
+      }
+
+      async function restoreSession() {
+        const token = localStorage.getItem(TOKEN_KEY);
+        if (!token) return;
+        const r = await apiCall("GET", "/auth/me", null, token);
+        if (r.ok) {
+          setSignedInUI(r.data);
+          await refreshStudent();
+        } else {
+          setSignedOutUI();
+        }
       }
 
       function saveKnownStudent(student) {
@@ -650,7 +679,7 @@
         if (!knownStudents.length) {
           const opt = document.createElement("option");
           opt.value = "";
-          opt.textContent = "-- Register or Seed first --";
+          opt.textContent = "-- Sign in or Register --";
           studentSelect.appendChild(opt);
           return;
         }
@@ -663,7 +692,6 @@
         });
       }
 
-      // Build 12-week grouped matrix (W1..W12, 7 days per week)
       for (let w = 0; w < 12; w++) {
         const row = document.createElement("div");
         row.className = "week-row";
@@ -727,7 +755,7 @@
         const { ok, data } = await apiCall("GET", "/leaderboard");
         const body = document.getElementById("lb-body");
         if (!ok || !data.leaders || !data.leaders.length) {
-          body.innerHTML = '<tr><td colspan="5" style="color:#64748b;">No students registered yet. Try "Seed Demo Cohort"!</td></tr>';
+          body.innerHTML = '<tr><td colspan="5" style="color:#64748b;">No students registered yet.</td></tr>';
           return;
         }
         body.innerHTML = data.leaders
@@ -749,7 +777,7 @@
       async function markDay(code) {
         const id = activeIdInput.value.trim();
         if (!id) {
-          showToast("Register a student, pick one, or click 'Seed Demo Cohort' first.", false);
+          showToast("Create an account, sign in, or select a Student ID first.", false);
           return;
         }
         const payload = { day: code };
@@ -763,6 +791,65 @@
         await refreshStudent();
         await refreshLeaderboard();
       }
+
+      toggleAuthBtn.addEventListener("click", () => {
+        authCard.hidden = !authCard.hidden;
+      });
+
+      signoutBtn.addEventListener("click", () => {
+        setSignedOutUI();
+        showToast("Signed out cleanly.", true);
+      });
+
+      tabLogin.addEventListener("click", () => {
+        tabLogin.classList.add("is-active");
+        tabRegister.classList.remove("is-active");
+        authLoginForm.hidden = false;
+        authRegisterForm.hidden = true;
+      });
+
+      tabRegister.addEventListener("click", () => {
+        tabRegister.classList.add("is-active");
+        tabLogin.classList.remove("is-active");
+        authRegisterForm.hidden = false;
+        authLoginForm.hidden = true;
+      });
+
+      authRegisterForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = document.getElementById("a-reg-name").value;
+        const email = document.getElementById("a-reg-email").value;
+        const password = document.getElementById("a-reg-pass").value;
+        lastStudentEmail = email;
+        const r = await apiCall("POST", "/auth/register", { name, email, password });
+        if (!r.ok) {
+          showToast(r.data.detail || "Registration failed.", false);
+          return;
+        }
+        localStorage.setItem(TOKEN_KEY, r.data.access_token);
+        setSignedInUI(r.data.user);
+        authRegisterForm.reset();
+        showToast(`Account created for ${r.data.user.name} (Student #${r.data.user.student_id})!`, true);
+        await refreshStudent();
+        await refreshLeaderboard();
+      });
+
+      authLoginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("a-login-email").value;
+        const password = document.getElementById("a-login-pass").value;
+        const r = await apiCall("POST", "/auth/login", { email, password });
+        if (!r.ok) {
+          showToast(r.data.detail || "Invalid credentials.", false);
+          return;
+        }
+        localStorage.setItem(TOKEN_KEY, r.data.access_token);
+        setSignedInUI(r.data.user);
+        authLoginForm.reset();
+        showToast(`Signed in as ${r.data.user.name}!`, true);
+        await refreshStudent();
+        await refreshLeaderboard();
+      });
 
       document.getElementById("register-form").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -823,7 +910,7 @@
         }
         if (firstId) {
           activeIdInput.value = firstId;
-          showToast(`Seeded 4 demo students starting at #${firstId}! Click Leaderboard or any tile.`, true);
+          showToast(`Seeded 4 sample students starting at #${firstId}!`, true);
           await refreshStudent();
           await refreshLeaderboard();
         }
@@ -838,6 +925,11 @@
 
       activeIdInput.addEventListener("change", refreshStudent);
       document.getElementById("refresh-lb-btn").addEventListener("click", refreshLeaderboard);
+
+      document.getElementById("probe-401").addEventListener("click", async () => {
+        const r = await apiCall("GET", "/auth/me");
+        showToast(`Probe unauthenticated /auth/me -> HTTP ${r.status}: ${r.data.detail}`, false);
+      });
 
       document.getElementById("probe-422").addEventListener("click", async () => {
         const id = activeIdInput.value.trim() || "1";
@@ -859,6 +951,7 @@
 
       renderStudentDropdown();
       refreshLeaderboard();
+      restoreSession();
     </script>
   </body>
 </html>

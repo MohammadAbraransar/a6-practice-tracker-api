@@ -6,10 +6,17 @@ import sqlite3
 from contextlib import asynccontextmanager
 from pathlib import Path as FilePath
 
-from fastapi import FastAPI, HTTPException, Path, status
+from fastapi import Depends, FastAPI, Header, HTTPException, Path, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 
+from app.auth import (
+    TOKEN_TTL_SECONDS,
+    create_access_token,
+    decode_access_token,
+    hash_password,
+    verify_password,
+)
 from app.config import (
     LEADERBOARD_LIMIT,
     TIMEZONE_NAME,
@@ -19,6 +26,10 @@ from app.config import (
 )
 from app.db import get_connection, init_db
 from app.schemas import (
+    AuthLoginRequest,
+    AuthRegisterRequest,
+    AuthTokenResponse,
+    AuthUserResponse,
     LeaderboardEntry,
     LeaderboardResponse,
     ProgressCreate,
@@ -91,8 +102,153 @@ def root() -> dict:
             "GET /students/{id}/progress",
             "GET /students/{id}/streak",
             "GET /leaderboard",
+            "POST /auth/register",
+            "POST /auth/login",
+            "GET /auth/me",
         ],
     }
+
+
+def _get_current_user(
+    authorization: str | None = Header(default=None),
+) -> AuthUserResponse:
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing Bearer token in Authorization header.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    token = authorization.split(" ", 1)[1].strip()
+    payload = decode_access_token(token)
+    user_id = int(payload["sub"])
+    with get_connection() as conn:
+        row = conn.execute(
+            "SELECT id, name, email, student_id, created_at FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
+    if row is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User account no longer exists.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return AuthUserResponse(
+        id=row["id"],
+        name=row["name"],
+        email=row["email"],
+        student_id=row["student_id"],
+        created_at=row["created_at"],
+    )
+
+
+@app.post(
+    "/auth/register",
+    response_model=AuthTokenResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["auth"],
+)
+def auth_register(payload: AuthRegisterRequest) -> AuthTokenResponse:
+    """Create a user account (salted PBKDF2-SHA256) linked to a student profile."""
+    created_at = get_now_iso()
+    salt_hex, pwd_hash = hash_password(payload.password)
+
+    with get_connection() as conn:
+        existing_user = conn.execute(
+            "SELECT id FROM users WHERE email = ?",
+            (payload.email,),
+        ).fetchone()
+        if existing_user is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"An account with email '{payload.email}' already exists.",
+            )
+
+        student_row = conn.execute(
+            "SELECT id FROM students WHERE email = ?",
+            (payload.email,),
+        ).fetchone()
+        if student_row is not None:
+            student_id = int(student_row["id"])
+        else:
+            cur_s = conn.execute(
+                "INSERT INTO students (name, email, created_at) VALUES (?, ?, ?)",
+                (payload.name, payload.email, created_at),
+            )
+            student_id = int(cur_s.lastrowid)
+
+        cur_u = conn.execute(
+            """
+            INSERT INTO users (name, email, password_hash, salt, student_id, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (payload.name, payload.email, pwd_hash, salt_hex, student_id, created_at),
+        )
+        user_id = int(cur_u.lastrowid)
+
+    user_dict = {
+        "id": user_id,
+        "name": payload.name,
+        "email": payload.email,
+        "student_id": student_id,
+        "created_at": created_at,
+    }
+    token = create_access_token(user_dict)
+    return AuthTokenResponse(
+        access_token=token,
+        token_type="bearer",
+        expires_in=TOKEN_TTL_SECONDS,
+        user=AuthUserResponse(**user_dict),
+    )
+
+
+@app.post(
+    "/auth/login",
+    response_model=AuthTokenResponse,
+    tags=["auth"],
+)
+def auth_login(payload: AuthLoginRequest) -> AuthTokenResponse:
+    """Authenticate with email and password and issue a Bearer access token."""
+    with get_connection() as conn:
+        row = conn.execute(
+            """
+            SELECT id, name, email, password_hash, salt, student_id, created_at
+            FROM users
+            WHERE email = ?
+            """,
+            (payload.email,),
+        ).fetchone()
+
+    if row is None or not verify_password(payload.password, row["salt"], row["password_hash"]):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    user_dict = {
+        "id": int(row["id"]),
+        "name": row["name"],
+        "email": row["email"],
+        "student_id": int(row["student_id"]),
+        "created_at": row["created_at"],
+    }
+    token = create_access_token(user_dict)
+    return AuthTokenResponse(
+        access_token=token,
+        token_type="bearer",
+        expires_in=TOKEN_TTL_SECONDS,
+        user=AuthUserResponse(**user_dict),
+    )
+
+
+@app.get(
+    "/auth/me",
+    response_model=AuthUserResponse,
+    tags=["auth"],
+)
+def auth_me(current_user: AuthUserResponse = Depends(_get_current_user)) -> AuthUserResponse:
+    """Return the currently authenticated user profile verified via Bearer token."""
+    return current_user
 
 
 @app.get("/dashboard", response_class=HTMLResponse, include_in_schema=False)

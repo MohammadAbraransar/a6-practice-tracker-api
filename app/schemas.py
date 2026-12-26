@@ -112,3 +112,53 @@ class LeaderboardResponse(BaseModel):
     total_days: int
     timezone: str
     leaders: list[LeaderboardEntry]
+
+
+class AuthRegisterRequest(BaseModel):
+    name: str = Field(..., examples=["Ananya Sharma"])
+    email: str = Field(..., examples=["ananya@college.edu"])
+    password: str = Field(..., min_length=6, max_length=128, examples=["SecurePass123"])
+
+    @field_validator("name")
+    @classmethod
+    def validate_auth_name(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 2:
+            raise ValueError("Name must be at least 2 non-space characters.")
+        return cleaned
+
+    @field_validator("email")
+    @classmethod
+    def validate_auth_email(cls, value: str) -> str:
+        cleaned = value.strip().lower()
+        if not EMAIL_REGEX.match(cleaned):
+            raise ValueError("Please provide a valid email address.")
+        return cleaned
+
+
+class AuthLoginRequest(BaseModel):
+    email: str = Field(..., examples=["ananya@college.edu"])
+    password: str = Field(..., min_length=1, examples=["SecurePass123"])
+
+    @field_validator("email")
+    @classmethod
+    def normalize_login_email(cls, value: str) -> str:
+        cleaned = value.strip().lower()
+        if not EMAIL_REGEX.match(cleaned):
+            raise ValueError("Please provide a valid email address.")
+        return cleaned
+
+
+class AuthUserResponse(BaseModel):
+    id: int
+    name: str
+    email: str
+    student_id: int
+    created_at: str
+
+
+class AuthTokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int
+    user: AuthUserResponse

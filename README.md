@@ -11,6 +11,9 @@ A clean, tested REST API built with **FastAPI**, **Pydantic v2**, and **SQLite**
 | `GET` | `/students/{id}/progress` | List completed course days (sorted ascending) and completion percentage out of 84 | `200`, `404` |
 | `GET` | `/students/{id}/streak` | Return `current_streak`, `longest_streak`, `completed_today`, and `last_active_date` | `200`, `404` |
 | `GET` | `/leaderboard` | Return top 10 students by days completed (no emails exposed) | `200` |
+| `POST` | `/auth/register` | Create user account (PBKDF2-SHA256 salted hash), link student ID, issue Bearer token | `201`, `409`, `422` |
+| `POST` | `/auth/login` | Authenticate with email + password and issue signed HMAC Bearer token | `200`, `401`, `422` |
+| `GET` | `/auth/me` | Verify `Authorization: Bearer <token>` and return authenticated user profile | `200`, `401` |
 | `GET` | `/health` | Service health check for Render / Railway | `200` |
 
 Interactive OpenAPI docs are available at **`/docs`** (Swagger UI) and **`/redoc`**, plus a lightweight live **Practice Tracker Console** at **`/dashboard`** wired directly to the 5 REST endpoints (register students, click `D001`–`D084` tiles, inspect streaks, and view the live top-10 leaderboard).
@@ -47,7 +50,7 @@ Server starts at `http://127.0.0.1:8000` (Swagger UI at `http://127.0.0.1:8000/d
 pytest -v
 ```
 
-Includes **24 automated pytest test cases** (covering registration, email normalization, duplicate rejection, `D001`–`D084` bounds validation, duplicate day `409`, future-date rejection, `404` unknown student, completion percentage math, same-day deduplication, grace-period streak, broken streak, longest streak, top-10 leaderboard ordering, email privacy, and `/dashboard`).
+Includes **25 automated pytest test cases** (covering auth register/login/Bearer verification, registration, email normalization, duplicate rejection, `D001`–`D084` bounds validation, duplicate day `409`, future-date rejection, `404` unknown student, completion percentage math, same-day deduplication, grace-period streak, broken streak, longest streak, top-10 leaderboard ordering, email privacy, and `/dashboard`).
 
 ## Postman & curl Examples
 

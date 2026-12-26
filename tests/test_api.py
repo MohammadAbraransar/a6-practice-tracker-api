@@ -243,3 +243,53 @@ def test_leaderboard_top_10_sorted_and_omits_email(client):
     # Privacy check: email must not be exposed publicly
     for entry in leaders:
         assert "email" not in entry
+
+
+def test_auth_register_login_and_me_token_flow(client):
+    test_client, _ = client
+
+    # 1. Unauthenticated /auth/me fails with 401
+    assert test_client.get("/auth/me").status_code == 401
+
+    # 2. Register user -> creates linked student profile and returns Bearer token
+    reg = test_client.post(
+        "/auth/register",
+        json={"name": "Ananya Sharma", "email": "Ananya@Auth.EDU", "password": "StrongPassword1"},
+    )
+    assert reg.status_code == 201, reg.text
+    reg_body = reg.json()
+    assert reg_body["token_type"] == "bearer"
+    assert reg_body["user"]["email"] == "ananya@auth.edu"
+    student_id = reg_body["user"]["student_id"]
+    token = reg_body["access_token"]
+
+    # 3. Duplicate registration returns 409
+    dup = test_client.post(
+        "/auth/register",
+        json={"name": "Ananya Copy", "email": "ananya@auth.edu", "password": "StrongPassword1"},
+    )
+    assert dup.status_code == 409
+
+    # 4. Wrong password fails with 401
+    bad_login = test_client.post(
+        "/auth/login",
+        json={"email": "ananya@auth.edu", "password": "WrongPassword"},
+    )
+    assert bad_login.status_code == 401
+
+    # 5. Valid login returns token and /auth/me verifies it
+    login = test_client.post(
+        "/auth/login",
+        json={"email": "ananya@auth.edu", "password": "StrongPassword1"},
+    )
+    assert login.status_code == 200
+    me = test_client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
+    assert me.status_code == 200
+    assert me.json()["student_id"] == student_id
+
+    # 6. Tampered token rejected with 401
+    tampered = token[:-2] + ("AA" if not token.endswith("AA") else "BB")
+    assert (
+        test_client.get("/auth/me", headers={"Authorization": f"Bearer {tampered}"}).status_code
+        == 401
+    )
